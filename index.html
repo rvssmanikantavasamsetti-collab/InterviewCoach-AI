@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ agent_name }} — AI Interview Trainer</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="/static/css/style.css" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ═══════════════════════ NAVBAR ════════════════════════════════════════ -->
+<nav class="navbar navbar-expand-lg sticky-top glass-nav">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+      <div class="brand-icon"><i class="bi bi-robot"></i></div>
+      <div>
+        <span class="brand-name">{{ agent_name }}</span>
+        <span class="brand-tag d-none d-md-inline">IBM Watsonx.ai · Granite</span>
+      </div>
+    </a>
+
+    <div class="d-flex align-items-center gap-3 ms-auto">
+      <!-- Stats pills -->
+      <div class="stat-pill d-none d-lg-flex" id="navQCount">
+        <i class="bi bi-patch-question-fill"></i>
+        <span id="questionsAsked">0</span> Q&amp;As
+      </div>
+      <div class="stat-pill d-none d-lg-flex">
+        <i class="bi bi-circle-fill text-success" style="font-size:8px"></i>
+        <span>Live</span>
+      </div>
+
+      <!-- Theme toggle -->
+      <button class="icon-btn" id="themeToggle" title="Toggle theme">
+        <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+      </button>
+
+      <!-- Reset -->
+      <button class="icon-btn text-warning" id="resetBtn" title="New session">
+        <i class="bi bi-arrow-counterclockwise"></i>
+      </button>
+
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+        <i class="bi bi-list fs-4"></i>
+      </button>
+    </div>
+
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav ms-auto gap-1 mt-2 mt-lg-0">
+        <li class="nav-item"><a class="nav-link nav-tab active" href="#" data-tab="chat"><i class="bi bi-chat-dots me-1"></i>Chat</a></li>
+        <li class="nav-item"><a class="nav-link nav-tab" href="#" data-tab="questions"><i class="bi bi-list-ol me-1"></i>Questions</a></li>
+        <li class="nav-item"><a class="nav-link nav-tab" href="#" data-tab="assess"><i class="bi bi-clipboard2-check me-1"></i>Assess</a></li>
+        <li class="nav-item"><a class="nav-link nav-tab" href="#" data-tab="plan"><i class="bi bi-calendar3 me-1"></i>Prep Plan</a></li>
+        <li class="nav-item"><a class="nav-link nav-tab" href="#" data-tab="dashboard"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════ HERO ══════════════════════════════════════════ -->
+<section class="hero-section" id="heroSection">
+  <div class="hero-bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="container text-center position-relative">
+    <div class="hero-badge">Powered by IBM Granite 3.3 · Watsonx.ai</div>
+    <h1 class="hero-title">Ace Your Next Interview</h1>
+    <p class="hero-subtitle">AI-powered personalised coaching for every stage of your interview journey — from first screening to final round.</p>
+    <div class="d-flex gap-3 justify-content-center flex-wrap">
+      <button class="btn-hero-primary" data-tab="chat" onclick="switchTab('chat')">
+        <i class="bi bi-chat-dots-fill me-2"></i>Start Coaching
+      </button>
+      <button class="btn-hero-secondary" data-tab="questions" onclick="switchTab('questions')">
+        <i class="bi bi-lightning-fill me-2"></i>Generate Questions
+      </button>
+    </div>
+
+    <!-- Feature cards -->
+    <div class="feature-cards mt-5">
+      <div class="feature-card">
+        <div class="feature-icon"><i class="bi bi-robot"></i></div>
+        <div class="feature-label">AI Chat Coach</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="bi bi-code-slash"></i></div>
+        <div class="feature-label">Technical Prep</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="bi bi-people-fill"></i></div>
+        <div class="feature-label">HR & Behavioral</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="bi bi-graph-up-arrow"></i></div>
+        <div class="feature-label">Progress Tracking</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
+        <div class="feature-label">Answer Assessment</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="bi bi-calendar-check"></i></div>
+        <div class="feature-label">Prep Plans</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ PROFILE BAR ══════════════════════════════════ -->
+<div class="profile-bar container-fluid px-4 py-3">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3 col-sm-6">
+      <label class="form-label-sm">Domain</label>
+      <select class="form-select form-select-sm profile-select" id="domainSelect">
+        {% for domain, roles in domains.items() %}
+        <option value="{{ domain }}">{{ domain }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3 col-sm-6">
+      <label class="form-label-sm">Job Role</label>
+      <select class="form-select form-select-sm profile-select" id="roleSelect">
+        {% for domain, roles in domains.items() %}
+        {% for role in roles %}
+        <option value="{{ role }}" data-domain="{{ domain }}">{{ role }}</option>
+        {% endfor %}
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 col-sm-6">
+      <label class="form-label-sm">Level</label>
+      <select class="form-select form-select-sm profile-select" id="levelSelect">
+        {% for key in levels %}
+        <option value="{{ key }}" {% if key == 'intermediate' %}selected{% endif %}>{{ key.title() }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 col-sm-6">
+      <label class="form-label-sm">Style</label>
+      <select class="form-select form-select-sm profile-select" id="styleSelect">
+        {% for style in styles %}
+        <option value="{{ style }}" {% if style == 'technical' %}selected{% endif %}>{{ style.replace('_',' ').title() }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 col-sm-12">
+      <label class="form-label-sm">Key Skills</label>
+      <input type="text" class="form-control form-control-sm profile-select" id="skillsInput"
+             placeholder="e.g. Python, React, SQL" />
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ MAIN CONTENT ══════════════════════════════════ -->
+<main class="main-content container-fluid px-4 pb-5">
+
+  <!-- ──────── TAB: CHAT ──────────────────────────────────────────────── -->
+  <section class="tab-pane active" id="tab-chat">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="glass-card chat-card">
+          <div class="card-header-custom">
+            <div class="d-flex align-items-center gap-2">
+              <div class="avatar-bot"><i class="bi bi-robot"></i></div>
+              <div>
+                <div class="fw-600">{{ agent_name }}</div>
+                <div class="text-xs text-muted">IBM Granite 3.3 · Always ready</div>
+              </div>
+            </div>
+            <div class="typing-indicator d-none" id="typingIndicator">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+
+          <div class="chat-messages" id="chatMessages">
+            <!-- Welcome bubble -->
+            <div class="msg-row assistant">
+              <div class="msg-avatar"><i class="bi bi-robot"></i></div>
+              <div class="msg-bubble">
+                <p>👋 Hello! I'm <strong>{{ agent_name }}</strong>, your AI-powered interview preparation specialist.</p>
+                <p>I'm here to help you ace your interview! You can:</p>
+                <ul class="mb-1">
+                  <li>Practice mock interview questions</li>
+                  <li>Get detailed feedback on your answers</li>
+                  <li>Learn proven interview strategies</li>
+                  <li>Build confidence for any interview type</li>
+                </ul>
+                <p class="mb-0">Set your <strong>profile</strong> in the bar above, then ask me anything — or just say <em>"Start my interview!"</em></p>
+                <div class="msg-time">Just now</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chat-input-area">
+            <div class="quick-prompts" id="quickPrompts">
+              <button class="quick-btn" onclick="sendQuick('Start a mock technical interview for my role')">🚀 Start Interview</button>
+              <button class="quick-btn" onclick="sendQuick('Give me 3 common interview questions for my role')">❓ Common Questions</button>
+              <button class="quick-btn" onclick="sendQuick('How should I answer \"Tell me about yourself\"?')">🎯 Tell Me About Yourself</button>
+              <button class="quick-btn" onclick="sendQuick('What are the most important skills for my role?')">💡 Key Skills</button>
+              <button class="quick-btn" onclick="sendQuick('Give me confidence tips for interviews')">💪 Confidence Tips</button>
+            </div>
+            <div class="input-row">
+              <textarea class="chat-textarea" id="chatInput" rows="2"
+                        placeholder="Ask anything about your interview preparation..."></textarea>
+              <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+                <i class="bi bi-send-fill"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right sidebar -->
+      <div class="col-lg-4">
+        <!-- Session stats -->
+        <div class="glass-card mb-3">
+          <div class="card-header-custom"><span class="fw-600"><i class="bi bi-activity me-2"></i>Session Stats</span></div>
+          <div class="p-3">
+            <div class="stat-row"><span>Questions Practiced</span><span class="stat-value" id="statQ">0</span></div>
+            <div class="stat-row"><span>Session Duration</span><span class="stat-value" id="statDuration">0m</span></div>
+            <div class="stat-row"><span>Current Role</span><span class="stat-value text-accent" id="statRole">—</span></div>
+            <div class="stat-row"><span>Difficulty</span><span class="stat-value" id="statLevel">—</span></div>
+
+            <div class="mt-3">
+              <div class="d-flex justify-content-between mb-1">
+                <small>Readiness Score</small>
+                <small id="readinessLabel">—</small>
+              </div>
+              <div class="progress-bar-wrap">
+                <div class="progress-bar-fill" id="readinessBar" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interview tips -->
+        <div class="glass-card mb-3">
+          <div class="card-header-custom"><span class="fw-600"><i class="bi bi-lightbulb-fill text-warning me-2"></i>Pro Tips</span></div>
+          <div class="p-3">
+            <div class="tip-item" id="tipItem">
+              <i class="bi bi-arrow-right-circle-fill me-2 text-accent"></i>
+              Use the STAR method for behavioral questions: <strong>S</strong>ituation, <strong>T</strong>ask, <strong>A</strong>ction, <strong>R</strong>esult.
+            </div>
+          </div>
+        </div>
+
+        <!-- Domain topics -->
+        <div class="glass-card">
+          <div class="card-header-custom"><span class="fw-600"><i class="bi bi-bookmarks-fill me-2"></i>Key Topics</span></div>
+          <div class="p-3" id="keyTopics">
+            <div class="topic-tag">Data Structures</div>
+            <div class="topic-tag">Algorithms</div>
+            <div class="topic-tag">System Design</div>
+            <div class="topic-tag">OOP Concepts</div>
+            <div class="topic-tag">Design Patterns</div>
+            <div class="topic-tag">Databases</div>
+            <div class="topic-tag">REST APIs</div>
+            <div class="topic-tag">Testing</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ──────── TAB: QUESTIONS ──────────────────────────────────────────── -->
+  <section class="tab-pane d-none" id="tab-questions">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="glass-card">
+          <div class="card-header-custom"><span class="fw-600"><i class="bi bi-sliders me-2"></i>Question Generator</span></div>
+          <div class="p-3">
+            <div class="mb-3">
+              <label class="form-label-sm">Number of Questions</label>
+              <select class="form-select form-select-sm profile-select" id="qCount">
+                <option value="3">3 Questions</option>
+                <option value="5" selected>5 Questions</option>
+                <option value="7">7 Questions</option>
+                <option value="10">10 Questions</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label-sm">Interview Style</label>
+              <select class="form-select form-select-sm profile-select" id="qStyle">
+                <option value="technical">Technical</option>
+                <option value="behavioral">Behavioral</option>
+                <option value="situational">Situational</option>
+                <option value="hr">HR / Culture Fit</option>
+                <option value="case_study">Case Study</option>
+                <option value="competency">Competency</option>
+              </select>
+            </div>
+            <button class="btn-primary-custom w-100" id="genQBtn" onclick="generateQuestions()">
+              <i class="bi bi-lightning-fill me-2"></i>Generate Questions
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-8">
+        <div class="glass-card">
+          <div class="card-header-custom">
+            <span class="fw-600"><i class="bi bi-list-ol me-2"></i>Generated Questions</span>
+            <div class="d-flex gap-2">
+              <button class="icon-btn d-none" id="copyQBtn" onclick="copyQuestions()" title="Copy all"><i class="bi bi-clipboard"></i></button>
+            </div>
+          </div>
+          <div class="p-3" id="questionsOutput">
+            <div class="empty-state">
+              <i class="bi bi-collection"></i>
+              <p>Configure your settings and click <strong>Generate Questions</strong> to get started.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ──────── TAB: ASSESS ─────────────────────────────────────────────── -->
+  <section class="tab-pane d-none" id="tab-assess">
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <div class="glass-card">
+          <div class="card-header-custom"><span class="fw-600"><i class="bi bi-pencil-square me-2"></i>Your Response</span></div>
+          <div class="p-3">
+            <div class="mb-3">
+              <label class="form-label-sm">Interview Question</label>
+              <textarea class="form-control profile-select" id="assessQuestion" rows="3"
+                        placeholder="Paste or type the interview question here..."></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label-sm">Your Answer</label>
+              <textarea class="form-control profile-select" id="assessResponse" rows="6"
+                        placeholder="Type your answer as you would give it in a real interview..."></textarea>
+            </div>
+            <button class="btn-primary-custom w-100 mb-2" onclick="assessResponse()">
+              <i class="bi bi-clipboard2-check me-2"></i>Assess My Answer
+            </button>
+            <button class="btn-secondary-custom w-100" onclick="getModelAnswer()">
+              <i class="bi bi-stars me-2"></i>Show Model Answer
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="glass-card h-100">
+          <div class="card-header-custom"><span class="fw-600"><i class="bi bi-bar-chart-fill me-2"></i>AI Feedback</span></div>
+          <div class="p-3" id="assessOutput">
+            <div class="empty-state">
+              <i class="bi bi-shield-check"></i>
+              <p>Enter a question and your answer, then click <strong>Assess My Answer</strong> to get detailed AI feedback.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ──────── TAB: PREP PLAN ──────────────────────────────────────────── -->
+  <section class="tab-pane d-none" id="tab-plan">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="glass-card">
+          <div class="card-header-custom"><span class="fw-600"><i class="bi bi-calendar3 me-2"></i>Plan Settings</span></div>
+          <div class="p-3">
+            <div class="mb-3">
+              <label class="form-label-sm">Preparation Timeline</label>
+              <select class="form-select form-select-sm profile-select" id="planTimeline">
+                <option value="1 week">1 Week (Intensive)</option>
+                <option value="2 weeks" selected>2 Weeks (Standard)</option>
+                <option value="1 month">1 Month (Thorough)</option>
+                <option value="3 months">3 Months (Deep Dive)</option>
+              </select>
+            </div>
+            <div class="mb-3 p-3 info-box">
+              <div class="fw-600 mb-1"><i class="bi bi-info-circle me-2 text-accent"></i>Current Profile</div>
+              <div class="text-sm" id="planProfileSummary">Configure your profile above.</div>
+            </div>
+            <button class="btn-primary-custom w-100" onclick="generatePlan()">
+              <i class="bi bi-magic me-2"></i>Generate My Plan
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-8">
+        <div class="glass-card">
+          <div class="card-header-custom"><span class="fw-600"><i class="bi bi-journal-check me-2"></i>Your Preparation Plan</span></div>
+          <div class="p-3" id="planOutput">
+            <div class="empty-state">
+              <i class="bi bi-calendar-event"></i>
+              <p>Set your profile and timeline, then click <strong>Generate My Plan</strong> for a personalised study roadmap.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ──────── TAB: DASHBOARD ──────────────────────────────────────────── -->
+  <section class="tab-pane d-none" id="tab-dashboard">
+    <!-- KPI cards row -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="kpi-card">
+          <div class="kpi-icon text-accent"><i class="bi bi-chat-dots-fill"></i></div>
+          <div class="kpi-value" id="kpiMessages">0</div>
+          <div class="kpi-label">Messages</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="kpi-card">
+          <div class="kpi-icon text-success"><i class="bi bi-patch-question-fill"></i></div>
+          <div class="kpi-value" id="kpiQuestions">0</div>
+          <div class="kpi-label">Q&As Practiced</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="kpi-card">
+          <div class="kpi-icon text-warning"><i class="bi bi-stopwatch-fill"></i></div>
+          <div class="kpi-value" id="kpiDuration">0m</div>
+          <div class="kpi-label">Time Spent</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="kpi-card">
+          <div class="kpi-icon text-purple"><i class="bi bi-trophy-fill"></i></div>
+          <div class="kpi-value" id="kpiReadiness">—</div>
+          <div class="kpi-label">Readiness</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Profile card -->
+      <div class="col-lg-4">
+        <div class="glass-card">
+          <div class="card-header-custom"><span class="fw-600"><i class="bi bi-person-badge me-2"></i>Your Profile</span></div>
+          <div class="p-3" id="dashProfile">
+            <div class="profile-detail-row"><span class="pd-label">Role</span><span class="pd-value" id="pdRole">—</span></div>
+            <div class="profile-detail-row"><span class="pd-label">Domain</span><span class="pd-value" id="pdDomain">—</span></div>
+            <div class="profile-detail-row"><span class="pd-label">Level</span><span class="pd-value" id="pdLevel">—</span></div>
+            <div class="profile-detail-row"><span class="pd-label">Style</span><span class="pd-value" id="pdStyle">—</span></div>
+            <div class="profile-detail-row"><span class="pd-label">Skills</span><span class="pd-value" id="pdSkills">—</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- History -->
+      <div class="col-lg-8">
+        <div class="glass-card">
+          <div class="card-header-custom">
+            <span class="fw-600"><i class="bi bi-clock-history me-2"></i>Session History</span>
+            <button class="btn-sm-danger" onclick="clearHistory()"><i class="bi bi-trash me-1"></i>Clear</button>
+          </div>
+          <div class="history-list" id="historyList">
+            <div class="empty-state py-4">
+              <i class="bi bi-clock"></i>
+              <p>Your conversation history will appear here.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Domains quick reference -->
+      <div class="col-12">
+        <div class="glass-card">
+          <div class="card-header-custom"><span class="fw-600"><i class="bi bi-grid-3x3-gap-fill me-2"></i>Supported Domains &amp; Roles</span></div>
+          <div class="p-3">
+            <div class="domains-grid" id="domainsGrid">
+              {% for domain, roles in domains.items() %}
+              <div class="domain-card">
+                <div class="domain-name">{{ domain }}</div>
+                <div class="domain-roles">
+                  {% for role in roles %}
+                  <span class="role-tag" onclick="applyRole('{{ role }}', '{{ domain }}')">{{ role }}</span>
+                  {% endfor %}
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ═══════════════════════ LOADING OVERLAY ═══════════════════════════════ -->
+<div class="loading-overlay d-none" id="loadingOverlay">
+  <div class="loading-content">
+    <div class="loading-spinner"></div>
+    <div class="loading-text" id="loadingText">AI is thinking...</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ TOAST ════════════════════════════════════════ -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:9999">
+  <div id="mainToast" class="toast align-items-center border-0" role="alert">
+    <div class="d-flex">
+      <div class="toast-body" id="toastMsg">Done!</div>
+      <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ FOOTER ═══════════════════════════════════════ -->
+<footer class="app-footer">
+  <div class="container text-center">
+    <span>Built with IBM Watsonx.ai · Granite 3.3 · Flask · Bootstrap 5</span>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="/static/js/main.js"></script>
+</body>
+</html>
